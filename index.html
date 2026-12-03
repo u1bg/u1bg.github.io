@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scath's Arcade</title>
+<style>
+:root{--bg:#090a27;--panel:#171838;--panel2:#202149;--muted:#aaaac2;--accent:#7777ff;--text:#fff}
+*{box-sizing:border-box}
+body{margin:0;padding:14px 18px 40px;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif}
+button,input{font:inherit}
+button{cursor:pointer}
+.header{max-width:1900px;margin:0 auto 18px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.logo{font-size:29px;font-weight:950;letter-spacing:-1px}
+.logo span{color:#8585ff}
+.search{width:min(380px,45vw);padding:12px 16px;border:1px solid #292a55;outline:0;border-radius:18px;background:var(--panel);color:white;font-size:15px}
+.search::placeholder{color:var(--muted)}
+.header-actions{display:flex;align-items:center;gap:9px}
+.btn{border:1px solid #30315f;border-radius:13px;padding:10px 14px;background:var(--panel);color:white;font-weight:700}
+.btn:hover,.tab:hover{background:var(--panel2)}
+.profile-btn{display:flex;align-items:center;gap:9px}
+.avatar{width:34px;height:34px;border-radius:50%;object-fit:cover;background:#33345f;display:inline-grid;place-items:center;font-weight:900}
+.wrap{max-width:1900px;margin:auto}
+.tabs{display:flex;gap:9px;flex-wrap:wrap;margin:0 0 18px}
+.tab{border:1px solid #292a55;border-radius:13px;padding:10px 16px;background:var(--panel);color:#ddd;font-weight:800}
+.tab.active{background:#343575;border-color:#6868dd;color:white}
+.section-title{font-size:20px;font-weight:900;margin:14px 0}
+.games{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:25px}
+.game{display:block;position:relative;aspect-ratio:1;overflow:hidden;border-radius:19px;background:#15162f;text-decoration:none;color:white;box-shadow:0 4px 14px #0003;transition:transform .16s ease}
+.game:hover{transform:translateY(-5px) scale(1.02)}
+.game img{width:100%;height:100%;display:block;object-fit:cover}
+.game-placeholder{height:100%;display:grid;place-items:center;background:linear-gradient(145deg,#20224e,#11122e);color:#aeb0ff;font-size:18px;font-weight:900;text-align:center;padding:12px}
+.game-name{position:absolute;left:0;right:0;bottom:0;padding:34px 10px 10px;color:white;font-size:15px;font-weight:800;background:linear-gradient(transparent,#000d);opacity:0;transition:opacity .15s}
+.game:hover .game-name{opacity:1}
+.fav{position:absolute;top:8px;right:8px;width:36px;height:36px;border:0;border-radius:50%;background:#090a27d9;color:white;font-size:21px;z-index:2}
+.fav.on{color:#ffd84d}
+.empty{padding:35px 15px;text-align:center;color:var(--muted);background:#ffffff08;border:1px dashed #34355f;border-radius:16px}
+.ad{grid-column:1/-1;min-height:90px;border-radius:14px;background:#ffffff08;display:flex;align-items:center;justify-content:center;color:#66677e;font-size:11px}
+.hidden{display:none!important}
+.modal-backdrop{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:18px;z-index:20}
+.modal-backdrop.show{display:flex}
+.modal{width:min(440px,100%);background:#141536;border:1px solid #34355f;border-radius:22px;padding:23px;box-shadow:0 20px 80px #0009}
+.modal h2{margin:0 0 8px}
+.modal p{color:var(--muted);line-height:1.5}
+.field{display:block;margin:14px 0 6px;font-weight:800}
+.text-input{width:100%;padding:12px 13px;border-radius:12px;border:1px solid #34355f;background:#090a27;color:white}
+.modal-actions{display:flex;gap:9px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.primary{background:#5556c9;border-color:#7778ef}
+.profile-head{display:flex;align-items:center;gap:14px;margin:10px 0 18px}
+.profile-head .avatar{width:64px;height:64px;font-size:24px}
+.setting-row{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:13px 0;border-top:1px solid #ffffff16}
+.note{font-size:12px;color:#999ab8;line-height:1.5}
+@media(max-width:1499px){.games{grid-template-columns:repeat(6,minmax(0,1fr));gap:22px}}
+@media(max-width:1049px){.games{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}}
+@media(max-width:699px){body{padding:12px}.header{align-items:stretch}.logo{text-align:center;width:100%}.search{width:100%;order:3}.header-actions{justify-content:center}.games{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.game{border-radius:13px}.game-name{display:none}}
+@media(max-width:430px){.games{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header class="header">
+  <div class="logo">Scath's Arcade</div>
+  <input id="search" class="search" type="search" placeholder="Search games and unblocked things...">
+  <div class="header-actions">
+    <button class="btn" id="profileButton">👤 Create profile</button>
+    <button class="btn" id="settingsButton">⚙ Settings</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <nav class="tabs" aria-label="Sections">
+    <button class="tab active" data-view="games">🎮 Games</button>
+    <button class="tab" data-view="unblocked">🌐 Unbl0cked Sites</button>
+    <button class="tab" data-view="favorites">⭐ Favorites</button>
+  </nav>
+
+  <section id="gamesView">
+    <div class="section-title">Games</div>
+    <div class="games" id="gamesGrid">
+      <!-- Replace each placeholder with your real game title, thumbnail and page link. -->
+      <a class="game" href="game1.html" data-name="Game 1" data-kind="game"><button class="fav" aria-label="Favorite Game 1">☆</button><div class="game-placeholder">GAME 1</div><span class="game-name">Game 1</span></a>
+      <a class="game" href="game2.html" data-name="Game 2" data-kind="game"><button class="fav" aria-label="Favorite Game 2">☆</button><div class="game-placeholder">GAME 2</div><span class="game-name">Game 2</span></a>
+      <a class="game" href="game3.html" data-name="Game 3" data-kind="game"><button class="fav" aria-label="Favorite Game 3">☆</button><div class="game-placeholder">GAME 3</div><span class="game-name">Game 3</span></a>
+      <a class="game" href="game4.html" data-name="Game 4" data-kind="game"><button class="fav" aria-label="Favorite Game 4">☆</button><div class="game-placeholder">GAME 4</div><span class="game-name">Game 4</span></a>
+      <a class="game" href="game5.html" data-name="Game 5" data-kind="game"><button class="fav" aria-label="Favorite Game 5">☆</button><div class="game-placeholder">GAME 5</div><span class="game-name">Game 5</span></a>
+      <a class="game" href="game6.html" data-name="Game 6" data-kind="game"><button class="fav" aria-label="Favorite Game 6">☆</button><div class="game-placeholder">GAME 6</div><span class="game-name">Game 6</span></a>
+      <a class="game" href="game7.html" data-name="Game 7" data-kind="game"><button class="fav" aria-label="Favorite Game 7">☆</button><div class="game-placeholder">GAME 7</div><span class="game-name">Game 7</span></a>
+      <a class="game" href="game8.html" data-name="Game 8" data-kind="game"><button class="fav" aria-label="Favorite Game 8">☆</button><div class="game-placeholder">GAME 8</div><span class="game-name">Game 8</span></a>
+      <a class="game" href="game9.html" data-name="Game 9" data-kind="game"><button class="fav" aria-label="Favorite Game 9">☆</button><div class="game-placeholder">GAME 9</div><span class="game-name">Game 9</span></a>
+      <a class="game" href="game10.html" data-name="Game 10" data-kind="game"><button class="fav" aria-label="Favorite Game 10">☆</button><div class="game-placeholder">GAME 10</div><span class="game-name">Game 10</span></a>
+      <a class="game" href="game11.html" data-name="Game 11" data-kind="game"><button class="fav" aria-label="Favorite Game 11">☆</button><div class="game-placeholder">GAME 11</div><span class="game-name">Game 11</span></a>
+      <a class="game" href="game12.html" data-name="Game 12" data-kind="game"><button class="fav" aria-label="Favorite Game 12">☆</button><div class="game-placeholder">GAME 12</div><span class="game-name">Game 12</span></a>
+      <a class="game" href="game13.html" data-name="Game 13" data-kind="game"><button class="fav" aria-label="Favorite Game 13">☆</button><div class="game-placeholder">GAME 13</div><span class="game-name">Game 13</span></a>
+      <a class="game" href="game14.html" data-name="Game 14" data-kind="game"><button class="fav" aria-label="Favorite Game 14">☆</button><div class="game-placeholder">GAME 14</div><span class="game-name">Game 14</span></a>
+      <a class="game" href="game15.html" data-name="Game 15" data-kind="game"><button class="fav" aria-label="Favorite Game 15">☆</button><div class="game-placeholder">GAME 15</div><span class="game-name">Game 15</span></a>
+      <a class="game" href="game16.html" data-name="Game 16" data-kind="game"><button class="fav" aria-label="Favorite Game 16">☆</button><div class="game-placeholder">GAME 16</div><span class="game-name">Game 16</span></a>
+      <a class="game" href="game17.html" data-name="Game 17" data-kind="game"><button class="fav" aria-label="Favorite Game 17">☆</button><div class="game-placeholder">GAME 17</div><span class="game-name">Game 17</span></a>
+      <a class="game" href="game18.html" data-name="Game 18" data-kind="game"><button class="fav" aria-label="Favorite Game 18">☆</button><div class="game-placeholder">GAME 18</div><span class="game-name">Game 18</span></a>
+      <a class="game" href="game19.html" data-name="Game 19" data-kind="game"><button class="fav" aria-label="Favorite Game 19">☆</button><div class="game-placeholder">GAME 19</div><span class="game-name">Game 19</span></a>
+      <a class="game" href="game20.html" data-name="Game 20" data-kind="game"><button class="fav" aria-label="Favorite Game 20">☆</button><div class="game-placeholder">GAME 20</div><span class="game-name">Game 20</span></a>
+      <a class="game" href="game21.html" data-name="Game 21" data-kind="game"><button class="fav" aria-label="Favorite Game 21">☆</button><div class="game-placeholder">GAME 21</div><span class="game-name">Game 21</span></a>
+      <a class="game" href="game22.html" data-name="Game 22" data-kind="game"><button class="fav" aria-label="Favorite Game 22">☆</button><div class="game-placeholder">GAME 22</div><span class="game-name">Game 22</span></a>
+      <a class="game" href="game23.html" data-name="Game 23" data-kind="game"><button class="fav" aria-label="Favorite Game 23">☆</button><div class="game-placeholder">GAME 23</div><span class="game-name">Game 23</span></a>
+      <a class="game" href="game24.html" data-name="Game 24" data-kind="game"><button class="fav" aria-label="Favorite Game 24">☆</button><div class="game-placeholder">GAME 24</div><span class="game-name">Game 24</span></a>
+      <a class="game" href="game25.html" data-name="Game 25" data-kind="game"><button class="fav" aria-label="Favorite Game 25">☆</button><div class="game-placeholder">GAME 25</div><span class="game-name">Game 25</span></a>
+      <a class="game" href="game26.html" data-name="Game 26" data-kind="game"><button class="fav" aria-label="Favorite Game 26">☆</button><div class="game-placeholder">GAME 26</div><span class="game-name">Game 26</span></a>
+      <a class="game" href="game27.html" data-name="Game 27" data-kind="game"><button class="fav" aria-label="Favorite Game 27">☆</button><div class="game-placeholder">GAME 27</div><span class="game-name">Game 27</span></a>
+      <a class="game" href="game28.html" data-name="Game 28" data-kind="game"><button class="fav" aria-label="Favorite Game 28">☆</button><div class="game-placeholder">GAME 28</div><span class="game-name">Game 28</span></a>
+      <a class="game" href="game29.html" data-name="Game 29" data-kind="game"><button class="fav" aria-label="Favorite Game 29">☆</button><div class="game-placeholder">GAME 29</div><span class="game-name">Game 29</span></a>
+      <a class="game" href="game30.html" data-name="Game 30" data-kind="game"><button class="fav" aria-label="Favorite Game 30">☆</button><div class="game-placeholder">GAME 30</div><span class="game-name">Game 30</span></a>
+      <div class="ad">ADVERTISEMENT</div>
+    </div>
+  </section>
+
+  <section id="unblockedView" class="hidden">
+    <div class="section-title">Unbl0cked Sites</div>
+    <div class="games" id="unblockedGrid">
+      <!-- Replace # with each site URL and update its name/thumbnail. -->
+      <a class="game" href="#" data-name="Site 1" data-kind="site"><button class="fav" aria-label="Favorite Site 1">☆</button><div class="game-placeholder">UNBL0CKED<br>1</div><span class="game-name">Site 1</span></a>
+      <a class="game" href="#" data-name="Site 2" data-kind="site"><button class="fav" aria-label="Favorite Site 2">☆</button><div class="game-placeholder">UNBL0CKED<br>2</div><span class="game-name">Site 2</span></a>
+      <a class="game" href="#" data-name="Site 3" data-kind="site"><button class="fav" aria-label="Favorite Site 3">☆</button><div class="game-placeholder">UNBL0CKED<br>3</div><span class="game-name">Site 3</span></a>
+      <a class="game" href="#" data-name="Site 4" data-kind="site"><button class="fav" aria-label="Favorite Site 4">☆</button><div class="game-placeholder">UNBL0CKED<br>4</div><span class="game-name">Site 4</span></a>
+      <a class="game" href="#" data-name="Site 5" data-kind="site"><button class="fav" aria-label="Favorite Site 5">☆</button><div class="game-placeholder">UNBL0CKED<br>5</div><span class="game-name">Site 5</span></a>
+      <a class="game" href="#" data-name="Site 6" data-kind="site"><button class="fav" aria-label="Favorite Site 6">☆</button><div class="game-placeholder">UNBL0CKED<br>6</div><span class="game-name">Site 6</span></a>
+    </div>
+  </section>
+
+  <section id="favoritesView" class="hidden">
+    <div class="section-title">Your Favorites</div>
+    <div class="games" id="favoritesGrid"></div>
+    <div class="empty hidden" id="noFavorites">No favorites yet. Tap ☆ on a game to save it!</div>
+  </section>
+</main>
+
+<div class="modal-backdrop" id="profileModal">
+  <div class="modal">
+    <h2 id="profileModalTitle">Create your profile</h2>
+    <p>Choose a name once. U-BG will remember it on this browser. No password or Google account needed.</p>
+    <label class="field" for="usernameInput">Your name</label>
+    <input class="text-input" id="usernameInput" maxlength="20" placeholder="e.g. Player123">
+    <div class="modal-actions">
+      <button class="btn" id="skipProfile">Not now</button>
+      <button class="btn primary" id="saveProfile">Continue</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal">
+    <h2>⚙ Settings</h2>
+    <div class="profile-head">
+      <img class="avatar" id="settingsAvatar" alt="Profile picture" src="">
+      <div><strong id="settingsName">Guest</strong><div class="note">Your U-BG profile</div></div>
+    </div>
+    <label class="field" for="pictureInput">Profile picture</label>
+    <input class="text-input" id="pictureInput" type="file" accept="image/*">
+    <div class="setting-row"><span><strong>Profile privacy</strong><div class="note">Choose who can see your profile and favorites</div></span>
+      <select class="text-input" id="privacySelect" style="width:auto"><option>Public</option><option>Private</option></select>
+    </div>
+    <div class="setting-row"><span><strong>Change username</strong></span><button class="btn" id="changeName">Change</button></div>
+    <div class="setting-row"><span><strong>Log out</strong><div class="note">This removes the saved name from this browser.</div></span><button class="btn" id="logoutButton">Log out</button></div>
+    <p class="note">This starter version saves profile details and favorites on this device only. Public profiles across different users/devices need a shared online database.</p>
+    <div class="modal-actions"><button class="btn primary" id="closeSettings">Done</button></div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const STORE = "ubg_v2";
+const read = () => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch { return {}; } };
+let state = Object.assign({name:"",picture:"",privacy:"Public",favorites:[]}, read());
+function save(){ localStorage.setItem(STORE, JSON.stringify(state)); }
+function initials(){ return (state.name || "G").trim().slice(0,1).toUpperCase(); }
+function refreshProfile(){
+  $("profileButton").innerHTML = state.name
+    ? `<img class="avatar" alt="" src="${state.picture || ""}" onerror="this.style.display='none'"> ${escapeHTML(state.name)}`
+    : "👤 Create profile";
+  $("settingsName").textContent = state.name || "Guest";
+  $("settingsAvatar").src = state.picture || "";
+  $("settingsAvatar").alt = state.name ? state.name + " profile picture" : "Guest profile";
+  $("privacySelect").value = state.privacy;
+}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function allCards(){ return [...document.querySelectorAll(".game")]; }
+function isFav(card){ return state.favorites.includes(card.dataset.name); }
+function refreshFavorites(){
+  allCards().forEach(card=>{
+    const b=card.querySelector(".fav"); if(!b)return;
+    b.classList.toggle("on",isFav(card)); b.textContent=isFav(card)?"★":"☆";
+  });
+  const grid=$("favoritesGrid"); grid.innerHTML="";
+  allCards().filter(isFav).forEach(card=>{
+    const clone=card.cloneNode(true); clone.querySelector(".fav").addEventListener("click",e=>{e.preventDefault();e.stopPropagation();toggleFavorite(clone.dataset.name);});
+    grid.appendChild(clone);
+  });
+  $("noFavorites").classList.toggle("hidden",state.favorites.length>0);
+  grid.classList.toggle("hidden",state.favorites.length===0);
+}
+function toggleFavorite(name){
+  if(state.favorites.includes(name)) state.favorites=state.favorites.filter(x=>x!==name);
+  else state.favorites.push(name);
+  save(); refreshFavorites();
+}
+function showModal(id){$(id).classList.add("show");}
+function hideModal(id){$(id).classList.remove("show");}
+function setView(view){
+  ["games","unblocked","favorites"].forEach(v=>$(v+"View").classList.toggle("hidden",v!==view));
+  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
+  $("search").value="";
+  filterSearch("");
+}
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.view)));
+allCards().forEach(card=>{
+  card.querySelector(".fav").addEventListener("click",e=>{e.preventDefault();e.stopPropagation();toggleFavorite(card.dataset.name);});
+});
+$("search").addEventListener("input",e=>filterSearch(e.target.value));
+function filterSearch(query){
+  const q=query.toLowerCase().trim();
+  const current=document.querySelector(".tab.active").dataset.view;
+  const cards=current==="favorites"?[...$("favoritesGrid").querySelectorAll(".game")]:
+    current==="unblocked"?[...$("unblockedGrid").querySelectorAll(".game")]:
+    allCards().filter(card=>card.dataset.kind==="game");
+  cards.forEach(card=>card.classList.toggle("hidden",!card.dataset.name.toLowerCase().includes(q)));
+}
+$("profileButton").addEventListener("click",()=>{
+  $("profileModalTitle").textContent=state.name?"Change your username":"Create your profile";
+  $("usernameInput").value=state.name||""; showModal("profileModal");
+});
+$("saveProfile").addEventListener("click",()=>{
+  const name=$("usernameInput").value.trim();
+  if(!name){$("usernameInput").focus();return;}
+  state.name=name;save();refreshProfile();hideModal("profileModal");
+});
+$("skipProfile").addEventListener("click",()=>hideModal("profileModal"));
+$("settingsButton").addEventListener("click",()=>{refreshProfile();showModal("settingsModal");});
+$("closeSettings").addEventListener("click",()=>hideModal("settingsModal"));
+$("privacySelect").addEventListener("change",e=>{state.privacy=e.target.value;save();});
+$("changeName").addEventListener("click",()=>{hideModal("settingsModal");$("profileButton").click();});
+$("logoutButton").addEventListener("click",()=>{
+  state.name="";state.picture="";state.privacy="Public";save();refreshProfile();hideModal("settingsModal");
+});
+$("pictureInput").addEventListener("change",e=>{
+  const file=e.target.files[0]; if(!file)return;
+  if(file.size>1200000){alert("Please choose an image smaller than 1.2 MB.");e.target.value="";return;}
+  const reader=new FileReader();reader.onload=()=>{state.picture=reader.result;save();refreshProfile();};reader.readAsDataURL(file);
+});
+refreshProfile();refreshFavorites();
+if(!state.name) setTimeout(()=>showModal("profileModal"),350);
+</script>
+</body>
+</html>
