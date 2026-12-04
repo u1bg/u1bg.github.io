@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width">
+        <meta http-equiv="X-UA-Compatible" content="ie=edge">
+        <meta name="robots" content="noindex, indexifembedded, follow">
+        <title>Bloxity io - RocketGames</title>
+        <meta name="description" content="Play Bloxity io, a browser multiplayer game hub. Build one avatar, then race karts, play pixel shooters, mine, garden, trade items and play with friends.">
+        <link rel="canonical" href="https://www.rocketgames.io/game/bloxity-io">
+        <style>
+            html {
+                line-height: 1.15;
+                -webkit-text-size-adjust: 100%;
+                overflow: hidden
+            }
+
+            body,html {
+                height: 100%
+            }
+
+            body {
+                font-family: sans-serif;
+                margin: 0;
+                padding: 0
+            }
+
+            .loading,.loading-error {
+                align-items: center;
+                display: flex;
+                height: 100%;
+                justify-content: center;
+                position: fixed;
+                width: 100%;
+                z-index: -1
+            }
+
+            .loading-error.hide,.loading.hide {
+                display: none
+            }
+
+            .loading:before {
+                animation: spinner-d3wgkg 1s linear infinite,opacity-anim .3s ease .5s 1 normal forwards;
+                border: 10px solid #4595e6;
+                border-radius: 50%;
+                border-right-color: #fff;
+                content: "";
+                display: block;
+                height: 50px;
+                opacity: 0;
+                width: 50px
+            }
+
+            @keyframes spinner-d3wgkg {
+                to {
+                    transform: rotate(1turn)
+                }
+            }
+
+            @keyframes opacity-anim {
+                to {
+                    opacity: 1
+                }
+            }
+
+            .game-container {
+                align-items: center;
+                container-type: size;
+                display: flex;
+                height: 100%;
+                justify-content: center
+            }
+
+            .game-container iframe {
+                border: none;
+                height: 100%
+            }
+        </style>
+        <script>
+            !function() {
+                let t, a = window;
+                const e = {};
+                for (; a; ) {
+                    try {
+                        if (a.frames.__tcfapiLocator) {
+                            t = a;
+                            break
+                        }
+                    } catch (t) {}
+                    if (a === window.top)
+                        break;
+                    a = a.parent
+                }
+                window.__tcfapi = function(a, c, n, o) {
+                    if (t) {
+                        const i = Math.random() + ""
+                          , r = {
+                            __tcfapiCall: {
+                                command: a,
+                                parameter: o,
+                                version: c,
+                                callId: i
+                            }
+                        };
+                        e[i] = n,
+                        t.postMessage(r, "*")
+                    } else
+                        n({
+                            cmpLoaded: !1,
+                            cmpStatus: "stub",
+                            gdprApplies: void 0,
+                            msg: "iFrame Stub: CMP (__tcfapiLocator) not found"
+                        }, !1)
+                }
+                ,
+                window.addEventListener("message", (function(t) {
+                    let a = {};
+                    try {
+                        a = "string" == typeof t.data ? JSON.parse(t.data) : t.data
+                    } catch (t) {}
+                    const c = a.__tcfapiReturn;
+                    c && "function" == typeof e[c.callId] && (e[c.callId](c.returnValue, c.success),
+                    e[c.callId] = null)
+                }
+                ), !1)
+            }();
+        </script>
+    </head>
+    <body>
+        <div class="loading"></div>
+        <div class="game-container">
+            <iframe id="game-iframe" onload="this.dataset.loaded = 1" src="https://bloxity.io/" title="Bloxity io" sandbox="allow-forms allow-modals allow-orientation-lock allow-pointer-lock allow-popups allow-presentation allow-scripts allow-same-origin" allow="autoplay; fullscreen; focus-without-user-activation; gamepad; keyboard-map *; clipboard-write; web-share; accelerometer; magnetometer; gyroscope; microphone *" style="width: 100%"></iframe>
+        </div>
+        <script src="/build/legacy/gameframe.c6edaea1.js" nomodule defer></script>
+        <script src="/build/modern/gameframe.2b997127.js" type="module"></script>
+    </body>
+</html>
